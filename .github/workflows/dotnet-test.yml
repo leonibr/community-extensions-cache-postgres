@@ -66,6 +66,8 @@ jobs:
           path: ./TestResults/*.trx
 
       - name: Publish Test Results
+        # Fork PRs have read-only tokens. Their TRX files are still uploaded above.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
           files: ./TestResults/*.trx

@@ -2,6 +2,13 @@
 
 [![Nuget](https://img.shields.io/nuget/v/Community.Microsoft.Extensions.Caching.PostgreSql)](https://www.nuget.org/packages/Community.Microsoft.Extensions.Caching.PostgreSql)
 
+> [!NOTE]
+> **Introducing [GlacialCache](https://github.com/leonibr/glacial-cache)**
+>
+> We're developing a new .NET caching library with PostgreSQL support, typed cache entries, batch operations, and configurable retries. GlacialCache supports `IDistributedCache` and is currently in preview.
+>
+> This package remains supported. You can keep using it without changing your application. We'll share migration guidance once we've verified compatibility with existing deployments.
+
 ## Introduction
 
 `Community.Microsoft.Extensions.Caching.PostgreSQL` is a robust and scalable distributed cache implementation for ASP.NET Core applications using PostgreSQL 11+ as the underlying data store. This package provides a simple and efficient way to leverage your existing PostgreSQL infrastructure for caching, offering a cost-effective alternative to dedicated caching servers. Ideal for scenarios where minimizing infrastructure complexity and maximizing performance is critical.
