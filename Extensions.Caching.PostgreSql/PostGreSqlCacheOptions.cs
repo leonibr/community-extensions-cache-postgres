@@ -8,7 +8,8 @@ namespace Community.Microsoft.Extensions.Caching.PostgreSql
     public class PostgreSqlCacheOptions : IOptions<PostgreSqlCacheOptions>
     {
         /// <summary>
-        /// The factory to create a NpgsqlDataSource instance.
+        /// Returns the application-owned data source for each connection request.
+        /// Reuse a long-lived instance. The application is responsible for disposing it.
         /// Either <see cref="DataSourceFactory"/> or <see cref="ConnectionString"/> should be set.
         /// </summary>
         public Func<NpgsqlDataSource> DataSourceFactory { get; set; }
