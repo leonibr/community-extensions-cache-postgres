@@ -129,6 +129,26 @@ Keep dependencies up to date with the latest stable versions:
 1. Update PackageReleaseNotes in .csproj
 1. Document breaking changes in README.md
 
+### NuGet Trusted Publishing
+
+Before publishing, sign in as the NuGet package owner `leonibr` and verify the [Trusted Publishing policy](https://www.nuget.org/account/trustedpublishing).
+
+| Setting | Value |
+| --- | --- |
+| Provider | GitHub Actions |
+| Repository owner | `leonibr` |
+| Repository | `community-extensions-cache-postgres` |
+| Workflow file | `dotnet-core.yml` |
+| Environment | Leave blank |
+| Package pattern | `Community.Microsoft.Extensions.Caching.PostgreSql` |
+| Scope | Push new versions of existing packages |
+
+Check that the policy is active. If NuGet displays a temporary activation window, publish within it or reactivate the policy first.
+
+After the release checks pass, publish a GitHub release from the reviewed commit using the exact package version as its tag (for example, `6.0.3`, without a `v` prefix). The workflow packs the library and passes the artifact to a separate job that exchanges GitHub OIDC credentials for a temporary NuGet key. Pull requests and tag pushes alone do not publish packages.
+
+Verify the version on NuGet.org after the workflow finishes. After the first successful migration, retire the old repository secret `NUGET_API_SECRET` and revoke the old NuGet key if no other workflows use it.
+
 ## Questions or Problems?
 
 - Open an issue for bugs or feature requests

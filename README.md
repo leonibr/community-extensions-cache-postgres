@@ -2,6 +2,13 @@
 
 [![Nuget](https://img.shields.io/nuget/v/Community.Microsoft.Extensions.Caching.PostgreSql)](https://www.nuget.org/packages/Community.Microsoft.Extensions.Caching.PostgreSql)
 
+> [!NOTE]
+> **Introducing [GlacialCache](https://github.com/leonibr/glacial-cache)**
+>
+> We're developing a new .NET caching library with PostgreSQL support, typed cache entries, batch operations, and configurable retries. GlacialCache supports `IDistributedCache` and is currently in preview.
+>
+> This package remains supported. You can keep using it without changing your application. We'll share migration guidance once we've verified compatibility with existing deployments.
+
 ## Introduction
 
 `Community.Microsoft.Extensions.Caching.PostgreSQL` is a robust and scalable distributed cache implementation for ASP.NET Core applications using PostgreSQL 11+ as the underlying data store. This package provides a simple and efficient way to leverage your existing PostgreSQL infrastructure for caching, offering a cost-effective alternative to dedicated caching servers. Ideal for scenarios where minimizing infrastructure complexity and maximizing performance is critical.
@@ -225,7 +232,7 @@ You will need a local PostgreSQL server with the following:
 
 1.  Server listening on port 5432 at localhost
 1.  The password of your `postgres` account, if not attached already to your user.
-1.  You also need `npm` and `node` installed on your development machine.
+1.  Install Node.js 24 or later with npm.
 1.  Clone this repository.
 1.  Run the following commands inside the `WebSample` directory:
 
@@ -254,6 +261,11 @@ prepare-database.cmd -erase // windows
 
 ## Change Log
 
+1.  v6.0.3 - Cache expiration and table creation fixes
+    1.  Cap sliding expiration at the absolute deadline even when automatic refresh is disabled.
+    1.  Treat entries as expired at their deadline and accept absolute timestamps with any UTC offset.
+    1.  Allow multiple cache tables in one schema. Infrastructure creation errors now surface during initialization.
+1.  v6.0.2 - Use framework-specific Npgsql versions.
 1.  v6.0.1 - Removed Dapper dependency
     1.  Replaced Dapper with native Npgsql parameter handling
     1.  Improved performance with custom NpgsqlCommandExtensions

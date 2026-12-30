@@ -19,8 +19,7 @@ public class DatabaseOperationsTests : IAsyncLifetime
 
     public DatabaseOperationsTests()
     {
-        _postgresContainer = new PostgreSqlBuilder()
-            .WithImage("postgres:latest")
+        _postgresContainer = new PostgreSqlBuilder("postgres:latest")
             .WithDatabase("testdb")
             .WithUsername("testuser")
             .WithPassword("testpass")
@@ -314,8 +313,7 @@ public class DatabaseOperationsReadOnlyTests : IAsyncLifetime
 
     public DatabaseOperationsReadOnlyTests()
     {
-        _postgresContainer = new PostgreSqlBuilder()
-            .WithImage("postgres:latest")
+        _postgresContainer = new PostgreSqlBuilder("postgres:latest")
             .WithDatabase("testdb")
             .WithUsername("testuser")
             .WithPassword("testpass")
@@ -399,8 +397,7 @@ public class DatabaseOperationsUpdateOnGetTests : IAsyncLifetime
 
     public DatabaseOperationsUpdateOnGetTests()
     {
-        _postgresContainer = new PostgreSqlBuilder()
-            .WithImage("postgres:latest")
+        _postgresContainer = new PostgreSqlBuilder("postgres:latest")
             .WithDatabase("testdb")
             .WithUsername("testuser")
             .WithPassword("testpass")

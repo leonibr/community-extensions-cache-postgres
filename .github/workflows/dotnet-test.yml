@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        dotnet-version: ["8.0.x", "9.0.x", "10.0.x"]
+        framework: [net8.0, net9.0, net10.0]
       fail-fast: false
     steps:
       - name: Checkout code
@@ -30,7 +30,10 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ matrix.dotnet-version }}
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
 
       - name: Restore dependencies
         run: dotnet restore
@@ -48,9 +51,9 @@ jobs:
           TESTCONTAINERS_RYUK_CONTAINER_PRIVILEGED: true
           DOCKER_HOST: unix:///var/run/docker.sock
           TESTCONTAINERS_HOST_OVERRIDE: localhost
-        run: >
+        run: |
           dotnet test CachingTest/CachingTest.csproj \
-            --no-build --configuration Release \
+            --no-build --configuration Release --framework ${{ matrix.framework }} \
             --logger "trx;LogFileName=test-results.trx" \
             --results-directory ./TestResults \
             --collect:"XPlat Code Coverage" \
@@ -59,10 +62,12 @@ jobs:
       - name: Upload Test Results
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-${{ matrix.dotnet-version }}
+          name: test-results-${{ matrix.framework }}
           path: ./TestResults/*.trx
 
       - name: Publish Test Results
+        # Fork PRs have read-only tokens. Their TRX files are still uploaded above.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
           files: ./TestResults/*.trx
@@ -83,7 +88,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: env.COVERAGE_FILE_PATH != ''
         with:
-          name: coverage-report-${{ matrix.dotnet-version }}
+          name: coverage-report-${{ matrix.framework }}
           path: ${{ env.COVERAGE_FILE_PATH }}
 
       - name: Generate Coverage Report
@@ -99,7 +104,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: env.COVERAGE_FILE_PATH != ''
         with:
-          name: html-coverage-report-${{ matrix.dotnet-version }}
+          name: html-coverage-report-${{ matrix.framework }}
           path: ./TestResults/coverage/report
 
       - name: Display Coverage Summary

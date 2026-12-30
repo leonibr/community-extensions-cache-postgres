@@ -4,11 +4,11 @@
     <AssemblyName>Community.Microsoft.Extensions.Caching.PostgreSql</AssemblyName>
     <RootNamespace>Community.Microsoft.Extensions.Caching.PostgreSql</RootNamespace>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-    <Version>6.0.1</Version>
+    <Version>6.0.3</Version>
     <Authors>Ashley Marques</Authors>
     <Company />
     <Description>DistributedCache using postgres</Description>
-    <PackageReleaseNotes>Removed Dapper dependency. Now uses native Npgsql parameter handling for improved performance and reduced package size.</PackageReleaseNotes>
+    <PackageReleaseNotes>Respect absolute and sliding expiration deadlines, accept non-UTC expiration timestamps, and allow multiple cache tables in one schema.</PackageReleaseNotes>
     <PackageProjectUrl>https://github.com/leonibr/community-extensions-cache-postgres</PackageProjectUrl>
     <RepositoryUrl>https://github.com/leonibr/community-extensions-cache-postgres.git</RepositoryUrl>
     <RepositoryType>Github</RepositoryType>
