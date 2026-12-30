@@ -6,7 +6,7 @@ Thank you for your interest in contributing to our PostgreSQL Distributed Cache 
 
 1. Install the following prerequisites:
 
-   - .NET SDK (versions 8.0, 9.0, and 10.0)
+   - .NET 11 SDK and .NET 8, 9, 10 and 11 runtimes
    - PostgreSQL 11+
    - Your preferred IDE (Visual Studio, VS Code, Rider, etc.)
 
@@ -29,7 +29,7 @@ git clone https://github.com/leonibr/community-extensions-cache-postgres.git
 1. **Language Version**
 
    - Use C# 12 features (`<LangVersion>12</LangVersion>`)
-   - Target multiple frameworks: net8.0, net9.0, and net10.0
+   - Target multiple frameworks: net8.0, net9.0, net10.0, and net11.0
 
 1. **Naming Conventions**
 

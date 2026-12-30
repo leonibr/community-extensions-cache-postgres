@@ -7,7 +7,7 @@
 >
 > We're developing a new .NET caching library with PostgreSQL support, typed cache entries, batch operations, and configurable retries. GlacialCache supports `IDistributedCache` and is currently in preview.
 >
-> This package remains supported. You can keep using it without changing your application. We'll share migration guidance once we've verified compatibility with existing deployments.
+> This package remains supported on .NET 8 through 11. You can keep using it without changing your application. We'll share migration guidance once we've verified compatibility with existing deployments.
 
 ## Introduction
 
@@ -30,6 +30,7 @@ This library allows you to seamlessly integrate caching into your ASP.NET / .NET
 2.  [Installation](#installation)
 3.  [Basic Configuration](#basic-configuration)
 4.  [Configuration Options](#configuration-options)
+    - [Managed identity and password rotation](#managed-identity-and-password-rotation)
     - [Disable Remove Expired](#disable-remove-expired-true-use-case-default-false)
     - [Update on Get Cache Item](#updateongetcacheitem--false-use-case-default-true)
     - [Read Only Mode](#readonlymode--true-use-case-default-false)
@@ -105,6 +106,87 @@ IConfigureOptions<PostgreSqlCacheOptions>
 ```
 
 ## Configuration Options
+
+### Managed identity and password rotation
+
+Use `DataSourceFactory` to supply a shared [Npgsql data source](https://www.npgsql.org/doc/security.html). The cache calls the factory for each connection request. Register the data source once so the application owns its lifetime and connection pool. Npgsql can refresh a password or token for new connections while the cache keeps running.
+
+Choose **one** credential example below, then add the shared registration. Both examples use a system-assigned managed identity and require the `Azure.Identity` package in your application. The cache library has no Azure SDK dependency.
+
+On .NET 8 and 9, the Azure SDKs can bring in an older `System.Text.Json` package. If your app resolves a 10.x version earlier than [10.0.16](https://github.com/advisories/GHSA-mr7c-36pq-2g89), add a direct reference to 10.0.16 or a newer patched release. Run `dotnet list package --vulnerable --include-transitive` to check the resolved dependencies.
+
+#### Azure Database for PostgreSQL
+
+[Configure Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-connect-with-managed-identity) and create a database principal for the managed identity. Use that principal as the PostgreSQL username. This token scope is for Azure public cloud.
+
+```csharp
+using Azure.Core;
+using Azure.Identity;
+using Community.Microsoft.Extensions.Caching.PostgreSql;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+
+var identity = new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned);
+var request = new TokenRequestContext(["https://ossrdbms-aad.database.windows.net/.default"]);
+
+async ValueTask<string> GetPassword(CancellationToken cancellationToken)
+{
+    var token = await identity.GetTokenAsync(request, cancellationToken);
+    return token.Token;
+}
+```
+
+#### Rotating a PostgreSQL password with Azure Key Vault
+
+Install `Azure.Security.KeyVault.Secrets` and grant the identity permission to read the [Key Vault secret](https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-net). Set `KeyVaultUri` to your vault URL. Store only the database password in `postgres-cache-password`. The application reads its latest version. Your rotation process must update PostgreSQL and the vault.
+
+```csharp
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
+using Community.Microsoft.Extensions.Caching.PostgreSql;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+
+var identity = new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned);
+var vault = new SecretClient(new Uri(builder.Configuration["KeyVaultUri"]
+    ?? throw new InvalidOperationException("Configure KeyVaultUri.")), identity);
+
+async ValueTask<string> GetPassword(CancellationToken cancellationToken)
+{
+    var secret = await vault.GetSecretAsync("postgres-cache-password",
+        cancellationToken: cancellationToken);
+    return secret.Value.Value;
+}
+```
+
+#### Shared registration
+
+In an ASP.NET Core application, place the chosen credential setup after creating `builder` and before this registration. Put the using directives at the top of the file. Configure `ConnectionStrings:Cache` with the server hostname, database, username and `SSL Mode=VerifyFull`. Omit the password and passfile.
+
+```csharp
+var connectionString = builder.Configuration.GetConnectionString("Cache")
+    ?? throw new InvalidOperationException("Configure ConnectionStrings:Cache.");
+
+builder.Services.AddSingleton(_ =>
+{
+    var source = new NpgsqlDataSourceBuilder(connectionString);
+    source.UsePeriodicPasswordProvider(
+        (_, cancellationToken) => GetPassword(cancellationToken),
+        TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(30));
+    return source.Build();
+});
+
+builder.Services.AddDistributedPostgreSqlCache((services, options) =>
+{
+    var source = services.GetRequiredService<NpgsqlDataSource>();
+    options.DataSourceFactory = () => source;
+    options.SchemaName = "cache";
+    options.TableName = "distributed_cache";
+    options.CreateInfrastructure = false;
+});
+```
+
+This example assumes the table already exists and the application can read, insert, update and delete rows. Adjust the five-minute refresh interval and 30-second retry interval to your credential lifetime and rotation schedule. Existing pooled connections do not reauthenticate on each operation. Test rotation with fresh connections. Changing the host, database or username requires a new data source.
 
 ### `DisableRemoveExpired = True` use case (default false):
 
@@ -261,6 +343,8 @@ prepare-database.cmd -erase // windows
 
 ## Change Log
 
+1.  v6.1.0 - Add .NET 11 with Npgsql 11 while retaining .NET 8, 9 and 10.
+    1.  Document managed identity and rotating passwords with `DataSourceFactory`.
 1.  v6.0.3 - Cache expiration and table creation fixes
     1.  Cap sliding expiration at the absolute deadline even when automatic refresh is disabled.
     1.  Treat entries as expired at their deadline and accept absolute timestamps with any UTC offset.
