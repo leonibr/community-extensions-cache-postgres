@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import AppRoutes from './AppRoutes';
 

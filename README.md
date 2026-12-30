@@ -225,7 +225,7 @@ You will need a local PostgreSQL server with the following:
 
 1.  Server listening on port 5432 at localhost
 1.  The password of your `postgres` account, if not attached already to your user.
-1.  You also need `npm` and `node` installed on your development machine.
+1.  Install Node.js 24 or later with npm.
 1.  Clone this repository.
 1.  Run the following commands inside the `WebSample` directory:
 
