@@ -1,30 +1,62 @@
-name: Deploy to Nuget
+name: Publish to NuGet
 
 on:
   release:
     types: [published]
 
+permissions: {}
+
 jobs:
-  build:
+  pack:
+    if: github.repository == 'leonibr/community-extensions-cache-postgres'
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v2
-      - name: Setup .NET Core
-        uses: actions/setup-dotnet@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          dotnet-version: |
-            10.0.x
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Pack the release tag
+        env:
+          VERSION: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || exit 1
+          dotnet pack Extensions.Caching.PostgreSql -c Release -o packages \
+            -p:Version="$VERSION" -p:PackageReleaseNotes="See $RELEASE_URL"
+          test -f "packages/Community.Microsoft.Extensions.Caching.PostgreSql.$VERSION.nupkg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: packages/Community.Microsoft.Extensions.Caching.PostgreSql.*.nupkg
+          if-no-files-found: error
 
-      - name: Install dependencies
-        run: dotnet restore
-      - name: Packing Nuget
-        run: dotnet pack --configuration Release --no-restore /p:Version=${{ github.event.release.tag_name }} /p:PackageReleaseNotes="See https://github.com/leonibr/community-extensions-cache-postgres/releases/tag/${{ github.event.release.tag_name }}"
-        working-directory: ./Extensions.Caching.PostgreSql/
-      - name: Archive NuGet Package
-        uses: actions/upload-artifact@v4
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: Extensions.Caching.PostgreSql
-          path: ./Extensions.Caching.PostgreSql/bin/Release/Community.Microsoft.Extensions.Caching.PostgreSql.${{ github.event.release.tag_name }}.nupkg
-      - name: Deploy to Nuget
-        run: dotnet nuget push **/*.nupkg --api-key ${{ secrets.NUGET_API_SECRET }} --source https://api.nuget.org/v3/index.json --no-symbols --skip-duplicate
+          name: nuget-package
+          path: packages
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Exchange GitHub OIDC token for a temporary NuGet key
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: leonibr
+      - name: Publish the package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ github.event.release.tag_name }}
+        run: |
+          dotnet nuget push "packages/Community.Microsoft.Extensions.Caching.PostgreSql.$VERSION.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json \
+            --no-symbols --skip-duplicate
