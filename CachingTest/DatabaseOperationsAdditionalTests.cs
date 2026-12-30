@@ -17,8 +17,7 @@ public class DatabaseOperationsAdditionalTests : IAsyncLifetime
 
     public DatabaseOperationsAdditionalTests()
     {
-        _postgresContainer = new PostgreSqlBuilder()
-            .WithImage("postgres:latest")
+        _postgresContainer = new PostgreSqlBuilder("postgres:latest")
             .WithDatabase("testdb")
             .WithUsername("testuser")
             .WithPassword("testpass")

@@ -254,6 +254,11 @@ prepare-database.cmd -erase // windows
 
 ## Change Log
 
+1.  v6.0.3 - Cache expiration and table creation fixes
+    1.  Cap sliding expiration at the absolute deadline even when automatic refresh is disabled.
+    1.  Treat entries as expired at their deadline and accept absolute timestamps with any UTC offset.
+    1.  Allow multiple cache tables in one schema. Infrastructure creation errors now surface during initialization.
+1.  v6.0.2 - Use framework-specific Npgsql versions.
 1.  v6.0.1 - Removed Dapper dependency
     1.  Replaced Dapper with native Npgsql parameter handling
     1.  Improved performance with custom NpgsqlCommandExtensions

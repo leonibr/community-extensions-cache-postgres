@@ -72,24 +72,12 @@ namespace Community.Microsoft.Extensions.Caching.PostgreSql
             using var connection = ConnectionFactory();
             connection.Open();
             using var transaction = connection.BeginTransaction();
-            try
-            {
-                using var command = connection.CreateCommand();
-                command.Transaction = transaction;
-                command.CommandText = SqlCommands.CreateSchemaAndTableSql;
-                command.ExecuteNonQuery();
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = SqlCommands.CreateSchemaAndTableSql;
+            command.ExecuteNonQuery();
+            transaction.Commit();
 
-                transaction.Commit();
-            }
-            catch
-            {
-                transaction.Rollback();
-            }
-            finally
-            {
-                transaction.Dispose();
-                connection.Dispose();
-            }
             _logger.LogDebug("CreateTableIfNotExist executed");
         }
 
@@ -174,9 +162,7 @@ namespace Community.Microsoft.Extensions.Caching.PostgreSql
             using var connection = ConnectionFactory();
             connection.Open();
 
-            var expiresAtTime = options.SlidingExpiration == null
-                ? absoluteExpiration!.Value
-                : utcNow.Add(options.SlidingExpiration.Value);
+            var expiresAtTime = GetInitialExpiration(utcNow, options.SlidingExpiration, absoluteExpiration);
 
             using var command = connection.CreateCommand();
             command.CommandText = SqlCommands.SetCacheSql;
@@ -204,9 +190,7 @@ namespace Community.Microsoft.Extensions.Caching.PostgreSql
             await using var connection = ConnectionFactory();
             await connection.OpenAsync(cancellationToken);
 
-            var expiresAtTime = options.SlidingExpiration == null
-                ? absoluteExpiration!.Value
-                : utcNow.Add(options.SlidingExpiration.Value);
+            var expiresAtTime = GetInitialExpiration(utcNow, options.SlidingExpiration, absoluteExpiration);
 
             await using var command = connection.CreateCommand();
             command.CommandText = SqlCommands.SetCacheSql;
@@ -285,6 +269,16 @@ namespace Community.Microsoft.Extensions.Caching.PostgreSql
             return value;
         }
 
+        private static DateTimeOffset GetInitialExpiration(DateTimeOffset utcNow, TimeSpan? sliding, DateTimeOffset? absolute)
+        {
+            if (absolute.HasValue && (!sliding.HasValue || absolute.Value - utcNow <= sliding.Value))
+            {
+                return absolute.Value;
+            }
+
+            return utcNow.Add(sliding.Value);
+        }
+
         private DateTimeOffset? GetAbsoluteExpiration(DateTimeOffset utcNow, DistributedCacheEntryOptions options)
         {
             // calculate absolute expiration
@@ -300,7 +294,7 @@ namespace Community.Microsoft.Extensions.Caching.PostgreSql
                     throw new InvalidOperationException("The absolute expiration value must be in the future.");
                 }
 
-                absoluteExpiration = options.AbsoluteExpiration.Value;
+                absoluteExpiration = options.AbsoluteExpiration.Value.ToUniversalTime();
             }
             return absoluteExpiration;
         }

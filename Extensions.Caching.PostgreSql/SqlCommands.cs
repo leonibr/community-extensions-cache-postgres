@@ -21,7 +21,7 @@ public class SqlCommands
             "ExpiresAtTime" timestamp with time zone,
             "SlidingExpirationInSeconds" double precision,
             "AbsoluteExpiration" timestamp with time zone,
-            CONSTRAINT "DistCache_pkey" PRIMARY KEY ("Id")
+            PRIMARY KEY ("Id")
         )
         """;
 
@@ -29,7 +29,7 @@ public class SqlCommands
         $"""
         SELECT "Value"
         FROM "{_schemaName}"."{_tableName}"
-        WHERE "Id" = @Id AND @UtcNow <= "ExpiresAtTime"
+        WHERE "Id" = @Id AND @UtcNow < "ExpiresAtTime"
         """;
 
     public string SetCacheSql =>
@@ -49,7 +49,7 @@ public class SqlCommands
         UPDATE "{_schemaName}"."{_tableName}"
         SET "ExpiresAtTime" = LEAST("AbsoluteExpiration", @UtcNow + "SlidingExpirationInSeconds" * interval '1 second')
         WHERE "Id" = @Id
-            AND @UtcNow <= "ExpiresAtTime" 
+            AND @UtcNow < "ExpiresAtTime"
             AND "SlidingExpirationInSeconds" IS NOT NULL
             AND ("AbsoluteExpiration" IS NULL OR "AbsoluteExpiration" <> "ExpiresAtTime")
         """;
@@ -63,6 +63,6 @@ public class SqlCommands
     public string DeleteExpiredCacheSql =>
         $"""
         DELETE FROM "{_schemaName}"."{_tableName}"
-        WHERE @UtcNow > "ExpiresAtTime"
+        WHERE @UtcNow >= "ExpiresAtTime"
         """;
 }

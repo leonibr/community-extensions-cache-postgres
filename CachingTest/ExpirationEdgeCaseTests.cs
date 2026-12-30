@@ -19,8 +19,7 @@ public class ExpirationEdgeCaseTests : IAsyncLifetime
 
     public ExpirationEdgeCaseTests()
     {
-        _postgresContainer = new PostgreSqlBuilder()
-            .WithImage("postgres:latest")
+        _postgresContainer = new PostgreSqlBuilder("postgres:latest")
             .WithDatabase("testdb")
             .WithUsername("testuser")
             .WithPassword("testpass")
