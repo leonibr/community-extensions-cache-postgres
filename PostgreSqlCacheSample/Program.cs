@@ -28,10 +28,7 @@ namespace PostgreSqlCacheSample
 						setup.ConnectionString = configuration["ConnectionString"];
 						setup.SchemaName = configuration["SchemaName"];
 						setup.TableName = configuration["TableName"];
-						setup.CreateInfrastructure = configuration.GetValue<bool>("CreateInfrastructure");
-						// CreateInfrastructure is optional, default is TRUE
-						// This means que every time starts the application the 
-						// creation of table and database functions will be verified.
+						setup.CreateInfrastructure = configuration.GetValue("CreateInfrastructure", true);
 					})
 						
 					// if you need to resolve something from the serviceprovider for configuration
@@ -43,7 +40,7 @@ namespace PostgreSqlCacheSample
 					// 	setup.ConnectionString = configuration["ConnectionString"];
 					// 	setup.SchemaName = configuration["SchemaName"];
 					// 	setup.TableName = configuration["TableName"];
-					// 	setup.CreateInfrastructure = configuration.GetValue<bool>("CreateInfrastructure");
+					// 	setup.CreateInfrastructure = configuration.GetValue("CreateInfrastructure", true);
 					// })
                     .AddHostedService<Worker>();
 				});

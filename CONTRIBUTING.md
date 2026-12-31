@@ -95,7 +95,24 @@ git clone https://github.com/leonibr/community-extensions-cache-postgres.git
    - Update README.md when adding new features
    - Include usage examples for new functionality
 
-### Testing (optional for now)
+### Documentation checks
+
+Use Python 3.10+ from the repository root. Edit the README, topic guides and provider XML comments. Regenerate the option table, JSON defaults and LLM guides with `python tools/docs/generate.py`. Commit the generated files with their sources.
+
+```sh
+python tools/docs/generate.py --check
+python tools/docs/evaluate.py
+dotnet pack Extensions.Caching.PostgreSql -c Release -o packages
+python tools/docs/examples.py packages
+```
+
+The last command needs `ConnectionStrings__Cache` pointing at an isolated, disposable PostgreSQL database. It creates tables and writes entries. It uses a fresh NuGet cache, compiles the README and guide examples on each target and tests defaults and shared HybridCache behavior. Azure examples compile without cloud credentials.
+
+For an assistant evaluation, run `python tools/docs/evaluate.py --prompts`. Ask each question in a fresh session with the versioned guide. Save responses as a JSON object keyed by prompt ID and run `python tools/docs/evaluate.py answers.json`. Review each response for correct APIs, actionable advice, safe handling of secrets and unsupported claims. The script checks key concepts only. Reject unsafe advice or invented behavior even if keywords pass.
+
+After verification on master the Documentation workflow updates `guide/` and both LLM files on the existing gh-pages branch. Check the rendered guide and dashboard. For first-time Context7 indexing, configure a write-capable `CONTEXT7_API_KEY` repository secret and dispatch Documentation on master with `register_context7` checked. Verify indexing separately.
+
+### Testing
 
 1. Write unit tests for new functionality
 1. Ensure all tests pass before submitting PR
@@ -106,7 +123,7 @@ git clone https://github.com/leonibr/community-extensions-cache-postgres.git
 1. Create a feature branch from `master`
 1. Make your changes following the coding standards
 1. Update documentation as needed
-1. Run all tests (if any)
+1. Run the tests and documentation checks
 1. Submit a pull request with:
    - Clear description of changes
    - Any related issue numbers
@@ -115,19 +132,13 @@ git clone https://github.com/leonibr/community-extensions-cache-postgres.git
 
 ### Dependencies
 
-Keep dependencies up to date with the latest stable versions:
+Review dependencies for compatibility with each target framework.
 
 ## Release Process
 
 1. Version numbers follow SemVer
-1. Update version in .csproj:
-
-   ```xml
-   <Version>6.0.0</Version>
-   ```
-
-1. Update PackageReleaseNotes in .csproj
-1. Document breaking changes in README.md
+1. Update `Version` and `PackageReleaseNotes` in the library project and the installation command in README.md.
+1. Regenerate the documentation, check examples against the new package and document breaking changes.
 
 ### NuGet Trusted Publishing
 
@@ -157,4 +168,4 @@ Verify the version on NuGet.org after the workflow finishes. After the first suc
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+The NuGet package declares MIT. Preserve the copyright and license notices on inherited sources.

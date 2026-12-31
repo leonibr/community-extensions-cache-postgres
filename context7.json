@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Community.Microsoft.Extensions.Caching.PostgreSql",
+  "description": "PostgreSQL IDistributedCache for .NET 8 through 11, including expiration, cleanup, Npgsql and HybridCache integration.",
+  "folders": [
+    "docs"
+  ],
+  "rules": [
+    "Register AddDistributedPostgreSqlCache with trusted SchemaName and TableName plus ConnectionString or DataSourceFactory.",
+    "Reuse one application-owned data source. Never include credentials in examples or issue reports.",
+    "Verify package version and distinguish this provider from GlacialCache."
+  ]
+}

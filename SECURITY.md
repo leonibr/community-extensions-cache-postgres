@@ -6,6 +6,7 @@ We maintain security updates for the following versions of Community.Microsoft.E
 
 | Version | Supported          |
 | ------- | ------------------ |
+| 6.1.x   | :white_check_mark: |
 | 6.0.x   | :white_check_mark: |
 | 5.x.x   | :x:                |
 | 4.0.x   | :x:                |
@@ -45,36 +46,12 @@ We take security vulnerabilities seriously. If you discover a security issue, pl
 
 4. **Public Disclosure**: We will coordinate with you on the timing of public disclosure.
 
-## Security Best Practices
+## Security best practices
 
-When using Community.Microsoft.Extensions.Caching.PostgreSql in your applications, consider these security recommendations:
-
-1. **Database Access**
-
-   - Use a dedicated PostgreSQL user with minimal privileges
-   - Restrict the user's access to only the cache schema and tables
-   - Use connection string encryption in production
-
-2. **Connection String Security**
-
-   ```csharp
-   // Do not store connection strings in code
-   services.AddPostgreSqlCache(options =>
-   {
-       options.ConnectionString = Configuration.GetConnectionString("PostgreSqlCache");
-       // ...
-   });
-   ```
-
-3. **Schema Isolation**
-
-   - Use a separate schema for cache tables
-   - Implement proper access controls at the database level
-
-4. **Data Protection**
-   - Consider encrypting sensitive cached data before storage
-   - Implement proper key rotation policies
-   - Use HTTPS for all communications in distributed scenarios
+- Use fixed, trusted schema and table identifiers and a dedicated database role. Pre-provision the table and set `CreateInfrastructure=false` to avoid granting DDL privileges during normal operation.
+- Store credentials outside source control. Use [Npgsql TLS certificate validation](https://www.npgsql.org/doc/security.html) with `SSL Mode=VerifyFull`. For rotating credentials see [the shared data source example](README.md#managed-identity-and-password-rotation). Return the same application-owned data source from `DataSourceFactory`.
+- Configure pool limits and timeouts with [Npgsql connection parameters](https://www.npgsql.org/doc/connection-string-parameters.html) such as `Maximum Pool Size` and `Command Timeout`. These belong to Npgsql.
+- Keep sensitive data out of keys and restrict access to cache values and backups. Debug logs may include keys. Use dedicated database auditing when required. Redact connection details, payloads and tokens before sharing diagnostics.
 
 ## Security Updates
 
@@ -82,41 +59,6 @@ When using Community.Microsoft.Extensions.Caching.PostgreSql in your application
 - Updates follow semantic versioning
 - Breaking changes in security updates are avoided when possible
 - Security advisories will be published on our GitHub repository
-
-## Audit Logging
-
-The package includes basic audit logging through ILogger. To enhance security monitoring:
-
-1. Configure appropriate log levels
-1. Enable structured logging
-1. Monitor cache operations through logs
-1. Implement alerts for suspicious patterns, such as failed login attempts or suspicious activity.
-
-## Known Security Best Practices for PostgreSQL Cache
-
-1. **Connection Pooling**
-
-   ```csharp
-   services.AddPostgreSqlCache(options =>
-   {
-       options.DataSourceFactory = () =>
-       {
-           var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
-           dataSourceBuilder.EnablePooling();
-           dataSourceBuilder.MaxPoolSize = 50; // Adjust based on your application's requirements
-           return dataSourceBuilder.Build();
-       };
-   });
-   ```
-
-2. **Timeout Settings**
-   ```csharp
-   services.AddPostgreSqlCache(options =>
-   {
-       options.CommandTimeout = TimeSpan.FromSeconds(30); // Adjust based on your application's requirements
-       // ...
-   });
-   ```
 
 ## Contributing Security Improvements
 

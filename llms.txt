@@ -1,0 +1,18 @@
+# Community.Microsoft.Extensions.Caching.PostgreSql 6.1.1
+
+> PostgreSQL IDistributedCache for net8.0, net9.0, net10.0, net11.0
+
+## Guides
+
+- [Installation and credentials](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/README.md)
+- [Registration and cache semantics](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/docs/usage.md)
+- [PostgreSqlCacheOptions](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/docs/configuration.md)
+- [HybridCache and ASP.NET Core sessions](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/docs/integrations.md)
+- [Production deployment](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/docs/operations.md)
+- [Troubleshooting and reporting](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/docs/support.md)
+
+## Reference
+
+- [Machine-readable options](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/docs/options.json)
+- [Optional agent skill](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/skills/postgresql-distributed-cache/SKILL.md)
+- [Complete guide](https://raw.githubusercontent.com/leonibr/community-extensions-cache-postgres/master/llms-full.txt)

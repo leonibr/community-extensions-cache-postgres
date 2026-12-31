@@ -1,0 +1,23 @@
+name: Feature request
+description: Submit a feature request for the community PostgreSQL provider.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search open and closed issues first. Remove credentials, connection strings, hostnames, keys and customer data.
+        Report vulnerabilities [privately](https://github.com/leonibr/community-extensions-cache-postgres/security/advisories/new).
+  - type: textarea
+    attributes:
+      label: "Use case and current limitation"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Proposed behavior"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Alternatives considered"
+    validations:
+      required: true
