@@ -1,0 +1,71 @@
+{
+  "package": "Community.Microsoft.Extensions.Caching.PostgreSql",
+  "version": "6.1.1",
+  "required": [
+    "SchemaName",
+    "TableName"
+  ],
+  "requireAtLeastOne": [
+    "ConnectionString",
+    "DataSourceFactory"
+  ],
+  "options": {
+    "DataSourceFactory": {
+      "type": "Func<NpgsqlDataSource>",
+      "default": null,
+      "description": "Returns the same application-owned Npgsql data source for each connection request. Takes precedence over ConnectionString. Dispose the source at shutdown."
+    },
+    "ConnectionString": {
+      "type": "string",
+      "default": null,
+      "description": "PostgreSQL connection string. Required unless DataSourceFactory supplies a data source. Keep credentials outside source control."
+    },
+    "SystemClock": {
+      "type": "ISystemClock",
+      "default": "SystemClock",
+      "description": "Clock used to calculate expiration. Override in tests to control UTC time."
+    },
+    "ExpiredItemsDeletionInterval": {
+      "type": "TimeSpan?",
+      "default": null,
+      "description": "Interval between cleanup scans. Null uses 30 minutes. Use at least 5 minutes when cleanup is enabled.",
+      "minimumMinutes": 5,
+      "effectiveMinutes": 30
+    },
+    "SchemaName": {
+      "type": "string",
+      "default": null,
+      "description": "Required, case-sensitive schema identifier. Use a trusted constant because it is interpolated into SQL."
+    },
+    "TableName": {
+      "type": "string",
+      "default": null,
+      "description": "Required, case-sensitive table identifier within the schema. Use a trusted constant because it is interpolated into SQL."
+    },
+    "CreateInfrastructure": {
+      "type": "bool",
+      "default": true,
+      "description": "Create missing schema and table when the cache is resolved. Disable for pre-provisioned databases. Does not migrate existing tables."
+    },
+    "DefaultSlidingExpiration": {
+      "type": "TimeSpan",
+      "default": "00:20:00",
+      "description": "Positive sliding window used only when the entry has no explicit absolute, relative or sliding expiration."
+    },
+    "DisableRemoveExpired": {
+      "type": "bool",
+      "default": false,
+      "description": "Skip background deletion on this instance. Arrange cleanup elsewhere. Expired entries still miss."
+    },
+    "UpdateOnGetCacheItem": {
+      "type": "bool",
+      "default": true,
+      "description": "Refresh sliding expiration on reads. When disabled, use Refresh or RefreshAsync explicitly to extend the window."
+    },
+    "ReadOnlyMode": {
+      "type": "bool",
+      "default": false,
+      "description": "Skip infrastructure creation, cleanup, refresh and writes. Set and Remove have no effect. Reads never extend expiration."
+    }
+  }
+}

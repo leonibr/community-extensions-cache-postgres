@@ -1,0 +1,23 @@
+name: Documentation correction
+description: Submit a documentation correction for the community PostgreSQL provider.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search open and closed issues first. Remove credentials, connection strings, hostnames, keys and customer data.
+        Report vulnerabilities [privately](https://github.com/leonibr/community-extensions-cache-postgres/security/advisories/new).
+  - type: textarea
+    attributes:
+      label: "Guide URL or file and package version"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "What is confusing or incorrect?"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Suggested correction"
+    validations:
+      required: true

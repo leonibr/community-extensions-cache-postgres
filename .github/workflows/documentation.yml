@@ -1,0 +1,95 @@
+name: Documentation
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      register_context7:
+        description: Register the public repository with Context7
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: disposable
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - name: Check guides and stage Pages
+        run: |
+          python tools/docs/generate.py --check
+          python tools/docs/evaluate.py
+          python tools/docs/pages.py "$RUNNER_TEMP/site"
+      - name: Verify packaged examples and shared HybridCache storage
+        env:
+          ConnectionStrings__Cache: Host=localhost;Username=postgres;Password=disposable
+        run: |
+          dotnet pack Extensions.Caching.PostgreSql -c Release -o packages
+          python tools/docs/examples.py packages
+
+  pages:
+    needs: verify
+    if: github.repository == 'leonibr/community-extensions-cache-postgres' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: publish-cache-guide
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: site
+      - name: Update the guide alongside benchmarks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python tools/docs/pages.py site
+          cd site
+          git add guide llms.txt llms-full.txt
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update PostgreSQL cache guide"
+            git push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+  context7:
+    needs: verify
+    if: github.repository == 'leonibr/community-extensions-cache-postgres' && github.ref == 'refs/heads/master' && inputs.register_context7
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Register public docs
+        env:
+          CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
+        run: |
+          test -n "$CONTEXT7_API_KEY" || { echo "Set the CONTEXT7_API_KEY secret first"; exit 1; }
+          curl --fail-with-body --silent --show-error https://context7.com/api/v2/add/repo/github \
+            -H "Authorization: Bearer $CONTEXT7_API_KEY" -H 'Content-Type: application/json' \
+            --data '{"docsRepoUrl":"https://github.com/leonibr/community-extensions-cache-postgres"}'

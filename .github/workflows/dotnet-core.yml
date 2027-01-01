@@ -27,7 +27,7 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || exit 1
           dotnet pack Extensions.Caching.PostgreSql -c Release -o packages \
             -p:Version="$VERSION" -p:PackageReleaseNotes="See $RELEASE_URL"
-          test -f "packages/Community.Microsoft.Extensions.Caching.PostgreSql.$VERSION.nupkg"
+          python tools/docs/generate.py --package "packages/Community.Microsoft.Extensions.Caching.PostgreSql.$VERSION.nupkg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuget-package

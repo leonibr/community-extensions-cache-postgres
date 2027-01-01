@@ -7,10 +7,7 @@ builder.Services.AddDistributedPostgreSqlCache(setup =>
     setup.ConnectionString = builder.Configuration["PgCache:ConnectionString"];
     setup.SchemaName = builder.Configuration["PgCache:SchemaName"];
     setup.TableName = builder.Configuration["PgCache:TableName"];
-    setup.CreateInfrastructure = !string.IsNullOrWhiteSpace(builder.Configuration["PgCache:CreateInfrastructure"]);
-    // CreateInfrastructure is optional, default is TRUE
-    // This means que every time starts the application the 
-    // creation of table and database functions will be verified.
+    setup.CreateInfrastructure = builder.Configuration.GetValue("PgCache:CreateInfrastructure", true);
 });
 
 // Add services to the container.

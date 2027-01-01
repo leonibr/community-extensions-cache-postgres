@@ -1,0 +1,33 @@
+name: Bug report
+description: Submit a bug report for the community PostgreSQL provider.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search open and closed issues first. Remove credentials, connection strings, hostnames, keys and customer data.
+        Report vulnerabilities [privately](https://github.com/leonibr/community-extensions-cache-postgres/security/advisories/new).
+  - type: textarea
+    attributes:
+      label: "Package, .NET, Npgsql and PostgreSQL versions"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Topology and sanitized cache options"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Minimal reproduction and steps"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Actual behavior and redacted errors"
+    validations:
+      required: true

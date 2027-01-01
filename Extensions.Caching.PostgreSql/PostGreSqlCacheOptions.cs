@@ -5,73 +5,40 @@ using Npgsql;
 
 namespace Community.Microsoft.Extensions.Caching.PostgreSql
 {
+    /// <summary>Configures the singleton PostgreSQL distributed cache. Set schema, table and a connection source.</summary>
     public class PostgreSqlCacheOptions : IOptions<PostgreSqlCacheOptions>
     {
-        /// <summary>
-        /// Returns the application-owned data source for each connection request.
-        /// Reuse a long-lived instance. The application is responsible for disposing it.
-        /// Either <see cref="DataSourceFactory"/> or <see cref="ConnectionString"/> should be set.
-        /// </summary>
+        /// <summary>Returns the same application-owned Npgsql data source for each connection request. Takes precedence over ConnectionString. Dispose the source at shutdown.</summary>
         public Func<NpgsqlDataSource> DataSourceFactory { get; set; }
 
-        /// <summary>
-        /// The connection string to the database.
-        /// If <see cref="DataSourceFactory"/> not set, <see cref="ConnectionString"/> would be used to connect to the database.
-        /// </summary>
+        /// <summary>PostgreSQL connection string. Required unless DataSourceFactory supplies a data source. Keep credentials outside source control.</summary>
         public string ConnectionString { get; set; }
 
-        /// <summary>
-        /// An abstraction to represent the clock of a machine in order to enable unit testing.
-        /// </summary>
+        /// <summary>Clock used to calculate expiration. Override in tests to control UTC time.</summary>
         public ISystemClock SystemClock { get; set; } = new SystemClock();
 
-        /// <summary>
-        /// The periodic interval to scan and delete expired items in the cache. Default is 30 minutes. 
-        /// Minimum allowed is 5 minutes.
-        /// </summary>
+        /// <summary>Interval between cleanup scans. Null uses 30 minutes. Use at least 5 minutes when cleanup is enabled.</summary>
         public TimeSpan? ExpiredItemsDeletionInterval { get; set; }
 
-        /// <summary>
-        /// The schema name of the table.
-        /// </summary>
+        /// <summary>Required, case-sensitive schema identifier. Use a trusted constant because it is interpolated into SQL.</summary>
         public string SchemaName { get; set; }
 
-        /// <summary>
-        /// Name of the table where the cache items are stored.
-        /// </summary>
+        /// <summary>Required, case-sensitive table identifier within the schema. Use a trusted constant because it is interpolated into SQL.</summary>
         public string TableName { get; set; }
 
-        /// <summary>
-        /// If set to true will create table and functions if necessary every time an instance of PostgreSqlCache is created.
-        /// </summary>
+        /// <summary>Create missing schema and table when the cache is resolved. Disable for pre-provisioned databases. Does not migrate existing tables.</summary>
         public bool CreateInfrastructure { get; set; } = true;
 
-        /// <summary>
-        /// The default sliding expiration set for a cache entry if neither Absolute or SlidingExpiration has been set explicitly.
-        /// By default, its 20 minutes.
-        /// </summary>
+        /// <summary>Positive sliding window used only when the entry has no explicit absolute, relative or sliding expiration.</summary>
         public TimeSpan DefaultSlidingExpiration { get; set; } = TimeSpan.FromMinutes(20);
 
-        /// <summary>
-        /// If set to true this instance of the cache will not remove expired items. 
-        /// Maybe on multiple instances scenario sharing the same database another instance will be responsible for remove expired items.
-        /// Default value is false.
-        /// </summary>
+        /// <summary>Skip background deletion on this instance. Arrange cleanup elsewhere. Expired entries still miss.</summary>
         public bool DisableRemoveExpired { get; set; } = false;
 
-        /// <summary>
-        /// If set to false no update of ExpiresAtTime will be performed when getting a cache item (i.e., IDistributedCache.Get or GetAsync)
-        /// Default value is true. 
-        /// ATTENTION: When is set to false the user of the distributed cache must call the IDistributedCache.Refresh to update slide expiration.
-        ///   For example, if you are using ASPNET Core Sessions, ASPNET Core will call IDistributedCache.Refresh for you at the end of the request if 
-        ///   needed (i.e., there wasn't any changes to the session but it still needs to be refreshed).
-        /// </summary>
+        /// <summary>Refresh sliding expiration on reads. When disabled, use Refresh or RefreshAsync explicitly to extend the window.</summary>
         public bool UpdateOnGetCacheItem { get; set; } = true;
 
-        /// <summary>
-        /// If set to true, no updates at all will be saved to the database, values will only be read.
-        /// ATTENTION: this will disable any sliding expiration as well as cache clean-up.
-        /// </summary>
+        /// <summary>Skip infrastructure creation, cleanup, refresh and writes. Set and Remove have no effect. Reads never extend expiration.</summary>
         public bool ReadOnlyMode { get; set; } = false;
 
         PostgreSqlCacheOptions IOptions<PostgreSqlCacheOptions>.Value => this;
